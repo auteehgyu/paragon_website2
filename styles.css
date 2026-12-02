@@ -360,7 +360,7 @@ a.card{text-decoration:none}
 .qcard{position:relative;padding:clamp(22px,5vw,48px);border:3px solid var(--edge);background:var(--panel);box-shadow:0 8px 0 rgba(0,0,0,.35)}
 .qmeta{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-bottom:16px;color:var(--accent);font:700 11px/1.4 var(--px);letter-spacing:.2em;text-transform:uppercase}
 .qmeta .pips{color:var(--hot)}
-.qtext{margin:0 0 clamp(22px,3vw,32px);font:600 clamp(20px,2.6vw,30px)/1.4 var(--read);letter-spacing:-.01em;text-wrap:pretty}
+.qtext{margin:0 0 clamp(22px,3vw,32px);font:600 clamp(20px,2.6vw,30px)/1.4 var(--read);letter-spacing:-.01em;text-shadow:none;text-wrap:pretty}
 .qtext .blank{display:inline-block;min-width:3.2em;border-bottom:4px solid var(--accent);transform:translateY(-.2em)}
 figure.media{margin:0 0 26px}
 figure.media img{display:block;max-width:100%;max-height:min(420px,40vh);margin-inline:auto;border:3px solid var(--edge-hi);background:var(--bg);box-shadow:0 6px 0 rgba(0,0,0,.4)}
