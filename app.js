@@ -299,14 +299,8 @@ const available = () => {
   return n;
 };
 
-var diffUI = null;   // difficulty chips, built further down; sync() keeps their pressed state in step
 function sync() {
   const nC = settings.cats.size, nD = settings.diffs.size;
-  const allDiffs = nD === DIFFS.length;
-  if (diffUI) {
-    diffUI.chips.forEach((b, i) => b.setAttribute('aria-pressed', String(settings.diffs.has(DIFFS[i][0]))));
-    diffUI.random.setAttribute('aria-pressed', String(allDiffs));
-  }
   const n = available();
   const rooms = intent !== 'solo';
   const classic = settings.mode === 'classic';
@@ -353,7 +347,7 @@ function sync() {
     : (t ? 'As many as you can' : 'Until you press Finish');
   $('#s-time').textContent = surv ? '20 sec per question' : t ? TIME_LABEL[t] + (rooms || classic ? ' per question' : ' on the clock') : 'No time limit';
   const diffs = DIFFS.filter(([v]) => settings.diffs.has(v)).map(([v, l]) => v + ' · ' + l);
-  $('#s-diff').textContent = surv ? 'Rises from level 1 to 5' : allDiffs ? 'Random · all 5 levels' : diffs.length ? diffs.join(', ') : 'None chosen';
+  $('#s-diff').textContent = surv ? 'Rises from level 1 to 5' : diffs.length ? diffs.join(', ') : 'None chosen';
   let note;
   if (catsState !== 'ready') note = 'Loading categories…';
   else if (rooms && !nameOk()) note = 'Enter your name to continue.';
@@ -418,20 +412,8 @@ $('#q-less').addEventListener('click', () => setCount(settings.count - 1));
 $('#q-more').addEventListener('click', () => setCount(settings.count + 1));
 $('#q-range').addEventListener('input', (ev) => { const was = settings.count; setCount(ev.target.value); if (settings.count !== was) Sound.play('select'); });
 
-// Five level chips plus "Random", which turns on every level so questions come from all five.
-diffUI = {
-  chips: DIFFS.map(([v, label]) =>
-    pressable(h('button', { class: 'chip', type: 'button' }, pips(v), v + ' · ' + label), settings.diffs.has(v), (on) => setIn(settings.diffs, v, on))),
-  random: h('button', { class: 'chip chip-random', type: 'button', title: 'Mix questions from all five levels' },
-    h('span', { class: 'dice', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'), h('i')), 'Random')
-};
-diffUI.random.addEventListener('click', () => {
-  const all = settings.diffs.size === DIFFS.length;
-  settings.diffs.clear();
-  if (all) settings.diffs.add(1); else DIFFS.forEach(([v]) => settings.diffs.add(v));
-  sync();
-});
-$('#diffs').replaceChildren(...diffUI.chips, diffUI.random);
+$('#diffs').replaceChildren(...DIFFS.map(([v, label]) =>
+  pressable(h('button', { class: 'chip', type: 'button' }, pips(v), v + ' · ' + label), settings.diffs.has(v), (on) => setIn(settings.diffs, v, on))));
 
 function renderCats() {
   catsEl.replaceChildren(...cats.map((c) =>
@@ -1067,13 +1049,6 @@ function settle(g, st, q, res, answer, mode, took) {
   st.waiting = true;
   if (!st.isText) vote.just.focus({ preventScroll: true }); // typed questions keep the keyboard; Enter means "Just right"
   vote.el.scrollIntoView({ block: 'nearest' });
-
-  // A correct typed answer moves on by itself after a short look at the result; no rating needed.
-  // Touching the rating row (for example to flag the question) cancels the jump.
-  if (ok && st.isText) {
-    st.advance = setTimeout(() => { if (game === g && !g.ended && g.cur === st && st.waiting) goNext(); }, paragon ? 1800 : 1200);
-    vote.el.addEventListener('pointerdown', () => clearTimeout(st.advance), { capture: true });
-  }
 }
 
 function goNext() {
@@ -1325,7 +1300,7 @@ const describeRoom = (st) => [
   st.advance === 'first' ? 'First correct answer' : 'Everyone answers',
   st.end === 'points' ? 'First to ' + fmt(st.target) + ' points' : st.count + ' questions',
   (TIME_LABEL[st.time] || st.time + ' sec') + ' per question',
-  (st.diffs.length === DIFFS.length ? 'Random level' : 'Level ' + st.diffs.join(', ')),
+  'Level ' + st.diffs.join(', '),
   st.topics.join(', ')
 ].join(' · ');
 // Loads pictures for the whole set ahead of time, so they appear instantly.
