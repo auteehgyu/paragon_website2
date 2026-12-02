@@ -1,0 +1,14 @@
+# Static site: no build step. index.html points at app.js and styles.css with a ?v= stamp
+# (see stamp.sh), so those two files can be cached by browsers for a week.
+[[headers]]
+  for = "/*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
